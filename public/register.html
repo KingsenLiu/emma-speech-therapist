@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - Emma 言语治疗</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="nav">
+        <a href="/">Emma</a>
+        <div class="nav-links">
+            <a href="/book">预约</a>
+            <a href="/login">登录</a>
+        </div>
+    </nav>
+
+    <div class="auth-page">
+        <div class="auth-card">
+            <h1>注册</h1>
+            <p class="subtitle">创建账号，预约 Emma 的诊疗服务</p>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" name="name" placeholder="请输入您的姓名" required>
+                </div>
+                <div class="form-group">
+                    <label>手机号</label>
+                    <input type="tel" name="phone" placeholder="用于登录和接收预约提醒" required>
+                </div>
+                <div class="form-group">
+                    <label>邮箱</label>
+                    <input type="email" name="email" placeholder="请输入邮箱" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" name="password" placeholder="至少6位" required minlength="6">
+                </div>
+                <div class="error-msg" id="errorMsg"></div>
+                <button type="submit" class="btn btn-primary" id="submitBtn">注册</button>
+            </form>
+            <p class="auth-footer">
+                已有账号？<a href="/login">立即登录</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const err = document.getElementById('errorMsg');
+            err.textContent = '';
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: e.target.name.value,
+                        phone: e.target.phone.value,
+                        email: e.target.email.value,
+                        password: e.target.password.value
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    window.location.href = '/login';
+                } else {
+                    err.textContent = data.error || '注册失败';
+                }
+            } catch {
+                err.textContent = '网络错误，请重试';
+            }
+            btn.disabled = false;
+        };
+    </script>
+</body>
+</html>

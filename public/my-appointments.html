@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的预约 - Emma 言语治疗</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="nav">
+        <a href="/">Emma</a>
+        <div class="nav-links">
+            <a href="/book">预约</a>
+            <a href="/my-appointments">我的预约</a>
+            <span class="nav-user" id="navUser">—</span>
+            <a href="/login" id="navLogin">登录</a>
+        </div>
+    </nav>
+
+    <div class="appointments-page">
+        <h1>我的预约</h1>
+        <p class="subtitle">查看和管理您的预约记录</p>
+
+        <div id="loginPrompt" style="display:none;">
+            <div class="booking-section">
+                <p style="margin-bottom:20px;">请先登录后查看预约</p>
+                <a href="/login" class="btn btn-primary" style="display:inline-block;text-align:center;">去登录</a>
+            </div>
+        </div>
+
+        <div id="appointmentsList"></div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        const loginPrompt = document.getElementById('loginPrompt');
+        const appointmentsList = document.getElementById('appointmentsList');
+
+        (async () => {
+            const user = await checkAuth();
+            const navUser = document.getElementById('navUser');
+            const navLogin = document.getElementById('navLogin');
+            if (user) {
+                navUser.textContent = user.name;
+                navLogin.textContent = '退出';
+                navLogin.href = '#';
+                navLogin.onclick = (e) => { e.preventDefault(); logout(); };
+                await loadAppointments();
+            } else {
+                navUser.textContent = '';
+                loginPrompt.style.display = 'block';
+            }
+        })();
+
+        async function loadAppointments() {
+            try {
+                const res = await fetch('/api/my-appointments');
+                const appointments = await res.json();
+                if (appointments.length === 0) {
+                    appointmentsList.innerHTML = `
+                        <div class="empty-state">
+                            <p>暂无预约记录</p>
+                            <a href="/book" class="btn btn-primary" style="display:inline-block;text-align:center;">立即预约</a>
+                        </div>
+                    `;
+                } else {
+                    const now = new Date();
+                    appointmentsList.innerHTML = appointments.map(a => {
+                        const [y, m, d] = a.appointment_date.split('-');
+                        const dateStr = `${y}年${m}月${d}日`;
+                        const isPast = new Date(a.appointment_date + ' ' + a.appointment_time) < now;
+                        return `
+                            <div class="appointment-card">
+                                <div class="date-time">${dateStr} ${a.appointment_time}</div>
+                                ${a.notes ? `<div class="notes">${a.notes}</div>` : ''}
+                                ${!isPast ? `<button class="btn-cancel" data-id="${a.id}">取消预约</button>` : ''}
+                            </div>
+                        `;
+                    }).join('');
+                    appointmentsList.querySelectorAll('.btn-cancel').forEach(btn => {
+                        btn.onclick = () => cancelAppointment(btn.dataset.id);
+                    });
+                }
+            } catch {
+                appointmentsList.innerHTML = '<div class="empty-state"><p>加载失败，请刷新重试</p></div>';
+            }
+        }
+
+        async function cancelAppointment(id) {
+            if (!confirm('确定要取消此预约吗？')) return;
+            try {
+                const res = await fetch(`/api/appointments/${id}`, { method: 'DELETE' });
+                if (res.ok) loadAppointments();
+            } catch {}
+        }
+    </script>
+</body>
+</html>

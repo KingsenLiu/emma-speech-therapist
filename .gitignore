@@ -1,0 +1,4 @@
+node_modules/
+emma_booking.db
+.env
+*.log

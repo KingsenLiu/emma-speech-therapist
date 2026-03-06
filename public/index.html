@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emma - 言语治疗师</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 60px 24px; background: linear-gradient(180deg, #fbfbfd 0%, #ffffff 100%); }
+        .hero-badge { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+        .hero h1 { font-size: clamp(40px, 8vw, 64px); font-weight: 600; letter-spacing: -0.025em; margin-bottom: 16px; background: linear-gradient(90deg, #1d1d1f 0%, #424245 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero-subtitle { font-size: clamp(18px, 2.5vw, 24px); font-weight: 400; color: var(--text-secondary); max-width: 580px; margin-bottom: 48px; }
+        .cta-button { display: inline-flex; align-items: center; gap: 8px; padding: 16px 32px; background: var(--accent); color: white; font-size: 17px; font-weight: 500; text-decoration: none; border-radius: 980px; transition: all 0.3s ease; }
+        .cta-button:hover { background: var(--accent-hover); transform: scale(1.02); }
+        .cta-button svg { width: 18px; height: 18px; }
+        section { padding: 80px 24px; max-width: 980px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 48px; }
+        .section-header h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; letter-spacing: -0.025em; margin-bottom: 12px; }
+        .section-header p { font-size: 17px; color: var(--text-secondary); }
+        .education { background: var(--bg-secondary); }
+        .edu-card { background: white; border-radius: 18px; padding: 40px; margin-bottom: 24px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .edu-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08); }
+        .edu-card h3 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+        .edu-card .degree { font-size: 17px; color: var(--accent); font-weight: 500; margin-bottom: 12px; }
+        .edu-card .year { font-size: 15px; color: var(--text-secondary); }
+        .exp-timeline { position: relative; }
+        .exp-item { display: flex; gap: 32px; padding: 40px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+        .exp-item:last-child { border-bottom: none; }
+        .exp-year { flex-shrink: 0; width: 80px; font-size: 15px; font-weight: 600; color: var(--text-secondary); }
+        .exp-content h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+        .exp-content .role { font-size: 17px; color: var(--accent); margin-bottom: 12px; }
+        .exp-content p { font-size: 15px; color: var(--text-secondary); line-height: 1.6; }
+        .contact { background: linear-gradient(180deg, #fbfbfd 0%, #f5f5f7 100%); }
+        .contact-card { background: white; border-radius: 24px; padding: 60px; text-align: center; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06); }
+        .contact-card h3 { font-size: 28px; font-weight: 600; margin-bottom: 16px; }
+        .contact-card p { font-size: 17px; color: var(--text-secondary); margin-bottom: 32px; }
+        .contact-card .cta-button { margin-top: 16px; }
+        .phone-link { display: inline-flex; align-items: center; gap: 12px; font-size: 28px; font-weight: 600; color: var(--accent); text-decoration: none; padding: 20px 40px; background: rgba(0, 113, 227, 0.08); border-radius: 16px; transition: all 0.3s ease; }
+        .phone-link:hover { background: rgba(0, 113, 227, 0.15); transform: scale(1.02); }
+        .phone-link svg { width: 28px; height: 28px; }
+        footer { text-align: center; padding: 40px 24px; font-size: 12px; color: var(--text-secondary); }
+        @media (max-width: 734px) { .exp-item { flex-direction: column; gap: 12px; } .contact-card { padding: 40px 24px; } .phone-link { font-size: 22px; } }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <a href="/">Emma</a>
+        <div class="nav-links">
+            <a href="/book">预约</a>
+            <a href="/my-appointments">我的预约</a>
+            <span class="nav-user" id="navUser">—</span>
+            <a href="/login" id="navLogin">登录</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <span class="hero-badge">言语治疗师</span>
+            <h1>Emma</h1>
+            <p class="hero-subtitle">专业言语与语言治疗，帮助您和您的家人重获清晰沟通的能力。用心倾听，用专业守护每一句话。</p>
+            <a href="/book" class="cta-button">
+                立即预约
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+            </a>
+        </section>
+
+        <section class="education">
+            <div class="section-header">
+                <h2>教育背景</h2>
+                <p>专业资质与学术成就</p>
+            </div>
+            <div class="edu-card">
+                <h3>香港大学</h3>
+                <p class="degree">言语及听觉科学硕士</p>
+                <p class="year">2015 - 2017</p>
+            </div>
+            <div class="edu-card">
+                <h3>北京师范大学</h3>
+                <p class="degree">康复治疗学学士 · 言语治疗方向</p>
+                <p class="year">2011 - 2015</p>
+            </div>
+        </section>
+
+        <section class="experience">
+            <div class="section-header">
+                <h2>工作经历</h2>
+                <p>多年临床经验，专注儿童与成人言语康复</p>
+            </div>
+            <div class="exp-timeline">
+                <div class="exp-item">
+                    <span class="exp-year">2020 - 至今</span>
+                    <div class="exp-content">
+                        <h3>阳光康复中心</h3>
+                        <p class="role">首席言语治疗师</p>
+                        <p>负责儿童言语发育迟缓、构音障碍及成人失语症的评估与治疗。带领团队开展社区康复项目，服务患者超过 500 人次。</p>
+                    </div>
+                </div>
+                <div class="exp-item">
+                    <span class="exp-year">2017 - 2020</span>
+                    <div class="exp-content">
+                        <h3>市儿童医院康复科</h3>
+                        <p class="role">言语治疗师</p>
+                        <p>专注于儿童语言发育、口吃及吞咽障碍的临床治疗。参与多项科研项目，发表专业论文 3 篇。</p>
+                    </div>
+                </div>
+                <div class="exp-item">
+                    <span class="exp-year">2015 - 2017</span>
+                    <div class="exp-content">
+                        <h3>香港玛丽医院</h3>
+                        <p class="role">实习言语治疗师</p>
+                        <p>在神经科及儿科完成临床实习，积累了丰富的成人神经性沟通障碍及儿童言语治疗经验。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact" id="contact">
+            <div class="section-header">
+                <h2>预约咨询</h2>
+                <p>在线预约或致电，我们将为您安排最合适的时间</p>
+            </div>
+            <div class="contact-card">
+                <h3>预约电话</h3>
+                <p>周一至周六 9:00 - 18:00</p>
+                <a href="tel:400-888-1234" class="phone-link">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                    400-888-1234
+                </a>
+                <br>
+                <a href="/book" class="cta-button">在线预约 Emma</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2025 Emma 言语治疗 · 专业 · 用心 · 守护</p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+    <script>
+        (async () => {
+            const user = await checkAuth();
+            const navUser = document.getElementById('navUser');
+            const navLogin = document.getElementById('navLogin');
+            if (user) {
+                navUser.textContent = user.name;
+                navLogin.textContent = '退出';
+                navLogin.href = '#';
+                navLogin.onclick = (e) => { e.preventDefault(); logout(); };
+            } else {
+                navUser.textContent = '';
+            }
+        })();
+    </script>
+</body>
+</html>

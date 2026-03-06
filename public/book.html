@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>预约 Emma - 言语治疗</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="nav">
+        <a href="/">Emma</a>
+        <div class="nav-links">
+            <a href="/book">预约</a>
+            <a href="/my-appointments">我的预约</a>
+            <span class="nav-user" id="navUser">—</span>
+            <a href="/login" id="navLogin">登录</a>
+        </div>
+    </nav>
+
+    <div class="booking-page">
+        <h1>预约 Emma</h1>
+        <p class="subtitle">选择日期和时间，预约言语治疗服务</p>
+
+        <div id="loginPrompt" style="display:none;">
+            <div class="booking-section">
+                <p style="margin-bottom:20px;">请先登录后再预约</p>
+                <a href="/login" class="btn btn-primary" style="display:inline-block;text-align:center;">去登录</a>
+            </div>
+        </div>
+
+        <div id="bookingForm" style="display:none;">
+            <div class="booking-section">
+                <h2>选择日期</h2>
+                <input type="date" id="dateInput" class="date-input" min="">
+            </div>
+
+            <div class="booking-section">
+                <h2>选择时段</h2>
+                <p class="subtitle" style="margin-bottom:16px;">周一至周六 9:00-18:00，每时段60分钟</p>
+                <div class="time-slots" id="timeSlots"></div>
+            </div>
+
+            <div class="booking-section">
+                <h2>备注（选填）</h2>
+                <textarea id="notesInput" class="notes-input" placeholder="如有特殊需求或情况说明，请在此填写"></textarea>
+            </div>
+
+            <div class="error-msg" id="errorMsg"></div>
+            <button class="btn btn-primary" id="submitBtn" style="margin-top:24px;">确认预约</button>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        const dateInput = document.getElementById('dateInput');
+        const timeSlots = document.getElementById('timeSlots');
+        const notesInput = document.getElementById('notesInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const loginPrompt = document.getElementById('loginPrompt');
+        const bookingForm = document.getElementById('bookingForm');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // 设置日期最小值（今天）
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+
+        let selectedTime = null;
+
+        (async () => {
+            const user = await checkAuth();
+            const navUser = document.getElementById('navUser');
+            const navLogin = document.getElementById('navLogin');
+            if (user) {
+                navUser.textContent = user.name;
+                navLogin.textContent = '退出';
+                navLogin.href = '#';
+                navLogin.onclick = (e) => { e.preventDefault(); logout(); };
+                bookingForm.style.display = 'block';
+            } else {
+                navUser.textContent = '';
+                loginPrompt.style.display = 'block';
+            }
+        })();
+
+        dateInput.onchange = async () => {
+            selectedTime = null;
+            timeSlots.innerHTML = '';
+            const date = dateInput.value;
+            if (!date) return;
+            try {
+                const res = await fetch(`/api/available-slots?date=${date}`);
+                const { slots } = await res.json();
+                slots.forEach(t => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'time-slot';
+                    btn.textContent = t;
+                    btn.onclick = () => {
+                        document.querySelectorAll('.time-slot').forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        selectedTime = t;
+                    };
+                    timeSlots.appendChild(btn);
+                });
+            } catch {
+                errorMsg.textContent = '获取时段失败';
+            }
+        };
+
+        submitBtn.onclick = async () => {
+            errorMsg.textContent = '';
+            const date = dateInput.value;
+            if (!date) {
+                errorMsg.textContent = '请选择日期';
+                return;
+            }
+            if (!selectedTime) {
+                errorMsg.textContent = '请选择时段';
+                return;
+            }
+            submitBtn.disabled = true;
+            try {
+                const res = await fetch('/api/appointments', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        date,
+                        time: selectedTime,
+                        notes: notesInput.value.trim()
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    window.location.href = '/my-appointments';
+                } else {
+                    errorMsg.textContent = data.error || '预约失败';
+                }
+            } catch {
+                errorMsg.textContent = '网络错误，请重试';
+            }
+            submitBtn.disabled = false;
+        };
+    </script>
+</body>
+</html>
